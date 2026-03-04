@@ -172,13 +172,15 @@ XWindowsEventQueueBuffer::waitForEvent(double dtimeout)
     // Instead we poll for a brief period of time (so if events
     // queued locally in the xlib buffer can be processed)
     // and continue doing this until timeout is reached.
-    // The human eye can notice 60hz (ansi) which is 16ms, however
-    // we want to give the cpu a chance s owe up this to 25ms
-#define TIMEOUT_DELAY 25
+    // Use 50ms poll interval when idle to reduce CPU usage (was 25ms).
+    // For finite timeout use min(remaining, 50) so timers don't pile up.
+#define TIMEOUT_DELAY_MS 50
 
     while (((dtimeout < 0.0) || (remaining > 0)) && getPendingCountLocked() == 0 && retval == 0) {
 #if HAVE_POLL
-    retval = poll(pfds, 2, TIMEOUT_DELAY); //16ms = 60hz, but we make it > to play nicely with the cpu
+    int pollMs = (dtimeout < 0.0 || remaining < 0) ? TIMEOUT_DELAY_MS
+                 : (remaining < TIMEOUT_DELAY_MS ? (remaining > 0 ? remaining : 1) : TIMEOUT_DELAY_MS);
+    retval = poll(pfds, 2, pollMs);
      if (pfds[1].revents & POLLIN) {
          ssize_t read_response = read(m_pipefd[0], buf, 15);
 
@@ -189,17 +191,20 @@ XWindowsEventQueueBuffer::waitForEvent(double dtimeout)
         }
 
      }
+     remaining -= pollMs;
 #else
+    int delayMs = (dtimeout < 0.0 || remaining < 0) ? TIMEOUT_DELAY_MS
+                  : (remaining < TIMEOUT_DELAY_MS ? (remaining > 0 ? remaining : 1) : TIMEOUT_DELAY_MS);
     retval = select(nfds,
                         SELECT_TYPE_ARG234 &rfds,
                         SELECT_TYPE_ARG234 NULL,
                         SELECT_TYPE_ARG234 NULL,
-                        SELECT_TYPE_ARG5   TIMEOUT_DELAY);
+                        SELECT_TYPE_ARG5   delayMs);
     if (FD_SET(m_pipefd[0], &rfds)) {
         read(m_pipefd[0], buf, 15);
     }
+        remaining -= delayMs;
 #endif
-        remaining-=TIMEOUT_DELAY;
     }
 
     {

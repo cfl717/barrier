@@ -4,6 +4,23 @@ Priority: optional
 Standards-Version: 3.9.7
 Homepage: https://github.com/debauchee/barrier/
 Maintainer: Debauchee Open Source Group <todo@mail.com>
+Build-Depends: debhelper (>= 9),
+               cmake,
+               qtbase5-dev,
+               qttools5-dev,
+               libcurl4-openssl-dev,
+               libavahi-compat-libdnssd-dev,
+               libx11-dev,
+               libxtst-dev,
+               libxext-dev,
+               libxi-dev,
+               libxinerama-dev,
+               libxrandr-dev,
+               libsm-dev,
+               libice-dev,
+               libssl-dev,
+               libglib2.0-dev,
+               libqt5x11extras5-dev
 
 Package: barrier
 Architecture: amd64

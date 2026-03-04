@@ -124,9 +124,15 @@ EventQueue::loop()
 
     Event event;
     getEvent(event);
+    int dispatchCount = 0;
     while (event.getType() != Event::kQuit) {
         dispatchEvent(event);
         Event::deleteData(event);
+        // Throttle event storm: yield every 200 events to avoid 100% CPU and system freeze
+        if (++dispatchCount >= 200) {
+            ARCH->sleep(0.001);
+            dispatchCount = 0;
+        }
         getEvent(event);
     }
 }
