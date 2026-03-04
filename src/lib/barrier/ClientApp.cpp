@@ -47,6 +47,9 @@
 #elif WINAPI_CARBON
 #include "platform/OSXScreen.h"
 #endif
+#if WINAPI_WAYLAND
+#include "platform/WaylandScreen.h"
+#endif
 
 #if defined(__APPLE__)
 #include "platform/OSXDragSimulator.h"
@@ -104,15 +107,22 @@ ClientApp::parseArgs(int argc, const char* const* argv)
 void
 ClientApp::help()
 {
+#if WINAPI_WAYLAND
+#  define WINAPI_ARG_EXTRA " [--wayland]"
+#  define WINAPI_INFO_EXTRA "      --wayland             use Wayland backend\n"
+#else
+#  define WINAPI_ARG_EXTRA ""
+#  define WINAPI_INFO_EXTRA ""
+#endif
 #if WINAPI_XWINDOWS
 #  define WINAPI_ARG \
-    " [--display <display>] [--no-xinitthreads]"
+    " [--display <display>] [--no-xinitthreads]" WINAPI_ARG_EXTRA
 #  define WINAPI_INFO \
     "      --display <display>  connect to the X server at <display>\n" \
-    "      --no-xinitthreads    do not call XInitThreads()\n"
+    "      --no-xinitthreads    do not call XInitThreads()\n" WINAPI_INFO_EXTRA
 #else
-#  define WINAPI_ARG ""
-#  define WINAPI_INFO ""
+#  define WINAPI_ARG "" WINAPI_ARG_EXTRA
+#  define WINAPI_INFO "" WINAPI_INFO_EXTRA
 #endif
 
     std::ostringstream buffer;
@@ -160,6 +170,11 @@ ClientApp::daemonInfo() const
 barrier::Screen*
 ClientApp::createScreen()
 {
+#if WINAPI_WAYLAND
+    if (args().m_forceWayland || isWaylandSession()) {
+        return new barrier::Screen(new WaylandScreen(false, m_events), m_events);
+    }
+#endif
 #if WINAPI_MSWINDOWS
     return new barrier::Screen(new MSWindowsScreen(
         false, args().m_noHooks, args().m_stopOnDeskSwitch, m_events), m_events);

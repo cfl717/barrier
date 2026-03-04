@@ -97,11 +97,21 @@ int main(int argc, char* argv[])
 
 	QApplication::setQuitOnLastWindowClosed(false);
 
+#if defined(WINAPI_WAYLAND)
+    if (QGuiApplication::platformName() == "wayland") {
+        QMessageBox::information(
+        NULL, "Barrier",
+        "You are using a Wayland session. Barrier supports Wayland.\n\n"
+        "Keyboard and mouse sharing will use the Wayland backend when the server or client is started from this session.");
+    }
+#else
     if (QGuiApplication::platformName() == "wayland") {
         QMessageBox::warning(
         NULL, "Barrier",
-        "You are using wayland session, which is currently not fully supported by Barrier.");
+        "You are using a Wayland session. This build does not include Wayland support.\n\n"
+        "Please use an X11 session or run under XWayland for keyboard and mouse sharing.");
     }
+#endif
 
 	QSettings settings;
 	AppConfig appConfig (&settings);

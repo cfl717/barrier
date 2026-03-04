@@ -53,6 +53,9 @@
 #elif WINAPI_CARBON
 #include "platform/OSXScreen.h"
 #endif
+#if WINAPI_WAYLAND
+#include "platform/WaylandScreen.h"
+#endif
 
 #if defined(__APPLE__)
 #include "platform/OSXDragSimulator.h"
@@ -111,19 +114,27 @@ ServerApp::parseArgs(int argc, const char* const* argv)
 void
 ServerApp::help()
 {
-    // window api args (windows/x-windows/carbon)
+    // window api args (windows/x-windows/carbon/wayland)
+#if WINAPI_WAYLAND
+#  define WINAPI_ARGS_EXTRA " [--wayland]"
+#  define WINAPI_INFO_EXTRA "      --wayland             use Wayland backend\n"
+#else
+#  define WINAPI_ARGS_EXTRA ""
+#  define WINAPI_INFO_EXTRA ""
+#endif
 #if WINAPI_XWINDOWS
 #  define WINAPI_ARGS \
-    " [--display <display>] [--no-xinitthreads]"
+    " [--display <display>] [--no-xinitthreads]" WINAPI_ARGS_EXTRA
 #  define WINAPI_INFO \
     "      --display <display>  connect to the X server at <display>\n" \
     "      --no-xinitthreads    do not call XInitThreads()\n" \
     "      --screen-change-script <path>\n" \
     "                           full path to script to run on screen change\n" \
-    "                           first argument is the new screen name\n"
+    "                           first argument is the new screen name\n" \
+    WINAPI_INFO_EXTRA
 #else
-#  define WINAPI_ARGS ""
-#  define WINAPI_INFO ""
+#  define WINAPI_ARGS "" WINAPI_ARGS_EXTRA
+#  define WINAPI_INFO "" WINAPI_INFO_EXTRA
 #endif
 
     // refer to custom profile directory even if not saved yet
@@ -609,6 +620,11 @@ ServerApp::startServer()
 barrier::Screen*
 ServerApp::createScreen()
 {
+#if WINAPI_WAYLAND
+    if (args().m_forceWayland || isWaylandSession()) {
+        return new barrier::Screen(new WaylandScreen(true, m_events), m_events);
+    }
+#endif
 #if WINAPI_MSWINDOWS
     return new barrier::Screen(new MSWindowsScreen(
         true, args().m_noHooks, args().m_stopOnDeskSwitch, m_events), m_events);

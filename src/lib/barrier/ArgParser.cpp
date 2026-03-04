@@ -186,9 +186,26 @@ ArgParser::parseXWindowsArg(ArgsBase& argsBase, const int& argc, const char* con
 }
 #endif
 
+#if WINAPI_WAYLAND
+bool
+ArgParser::parseWaylandArg(ArgsBase& argsBase, const int& argc, const char* const* argv, int& i)
+{
+    if (isArg(i, argc, argv, NULL, "--wayland")) {
+        argsBase.m_forceWayland = true;
+        return true;
+    }
+    return false;
+}
+#endif
+
 bool
 ArgParser::parsePlatformArg(ArgsBase& argsBase, const int& argc, const char* const* argv, int& i)
 {
+#if WINAPI_WAYLAND
+    if (parseWaylandArg(argsBase, argc, argv, i)) {
+        return true;
+    }
+#endif
 #if WINAPI_MSWINDOWS
     return parseMSWindowsArg(argsBase, argc, argv, i);
 #elif WINAPI_CARBON

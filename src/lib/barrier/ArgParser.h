@@ -59,6 +59,9 @@ private:
     bool                parseMSWindowsArg(ArgsBase& argsBase, const int& argc, const char* const* argv, int& i);
     bool                parseCarbonArg(ArgsBase& argsBase, const int& argc, const char* const* argv, int& i);
     bool                parseXWindowsArg(ArgsBase& argsBase, const int& argc, const char* const* argv, int& i);
+#if WINAPI_WAYLAND
+    bool                parseWaylandArg(ArgsBase& argsBase, const int& argc, const char* const* argv, int& i);
+#endif
 
 private:
     App*                m_app;

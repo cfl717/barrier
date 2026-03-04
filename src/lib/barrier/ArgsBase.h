@@ -48,6 +48,9 @@ public:
 #if WINAPI_XWINDOWS
     bool                m_disableXInitThreads;
 #endif
+#if WINAPI_WAYLAND
+    bool                m_forceWayland;
+#endif
     bool                m_shouldExit;
     String                m_barrierAddress;
     bool                m_enableCrypto;

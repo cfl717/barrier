@@ -30,6 +30,9 @@ m_daemon(true), // backward compatibility for unix (daemon by default)
 #if WINAPI_XWINDOWS
 m_disableXInitThreads(false),
 #endif
+#if WINAPI_WAYLAND
+m_forceWayland(false),
+#endif
 m_backend(false),
 m_restartable(true),
 m_noHooks(false),
