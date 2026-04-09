@@ -93,17 +93,32 @@ protected:
     void        handleSystemEvent(const Event& event, void*) override;
 
 private:
-    bool        m_isPrimary;
-    SInt32      m_x, m_y, m_w, m_h;
-    SInt32      m_cursorX, m_cursorY;
-    UInt32      m_sequenceNumber;
-    String      m_draggingFilename;
-    WaylandClipboard* m_clipboard[kClipboardEnd];
-    barrier::KeyMap   m_keyMap;
-    WaylandKeyState*  m_keyState;
-    WaylandEiInput*   m_eiInput;
-    void*             m_display;
-    void*             m_eventQueueBuffer;
+    bool                      m_isPrimary;
+    SInt32                    m_x, m_y, m_w, m_h;
+    SInt32                    m_cursorX, m_cursorY;
+    UInt32                    m_sequenceNumber;
+    String                    m_draggingFilename;
+    WaylandClipboard*         m_clipboard[kClipboardEnd];
+    barrier::KeyMap           m_keyMap;
+    WaylandKeyState*          m_keyState;
+    WaylandEiInput*           m_eiInput;
+    void*                     m_display;
+    void*                     m_eventQueueBuffer;
+    
+    // New members for enhanced Wayland support
+    class WaylandOutputListener* m_outputListener;
+    UInt32                    m_hotKeyCounter;
+    
+    // Hotkey information structure
+    struct HotKeyInfo {
+        UInt32 id;
+        KeyID key;
+        KeyModifierMask mask;
+    };
+    std::vector<HotKeyInfo>   m_hotKeys;
+    
+    // Screensaver notification flag
+    bool                      m_screensaverNotify;
 };
 
 #endif // WINAPI_WAYLAND
