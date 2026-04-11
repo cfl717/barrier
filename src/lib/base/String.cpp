@@ -225,8 +225,9 @@ std::string to_hex(const std::vector<std::uint8_t>& subject, int width, const ch
 {
     std::stringstream ss;
     ss << std::hex;
-    for (unsigned int i = 0; i < subject.size(); i++) {
-        ss << std::setw(width) << std::setfill(fill) << static_cast<int>(subject[i]);
+    // 优化：使用范围 for 循环避免重复调用 size()
+    for (const auto& byte : subject) {
+        ss << std::setw(width) << std::setfill(fill) << static_cast<int>(byte);
     }
 
     return ss.str();
