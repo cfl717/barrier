@@ -278,6 +278,26 @@ if (UNIX)
 
     add_definitions (-DSYSAPI_UNIX=1 -DHAVE_CONFIG_H)
 
+    # Performance optimizations for Linux
+    if (NOT APPLE)
+        # Enable Link Time Optimization (LTO) for better performance
+        include(CheckIPOSupported)
+        check_ipo_supported(RESULT lto_supported OUTPUT lto_output)
+        if(lto_supported)
+            set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
+            message(STATUS "LTO enabled for better performance")
+        else()
+            message(STATUS "LTO not supported: ${lto_output}")
+        endif()
+
+        # Additional optimization flags for Release builds
+        if (CMAKE_BUILD_TYPE STREQUAL "Release")
+            set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -march=native -mtune=native")
+            set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -march=native -mtune=native")
+            message(STATUS "Additional optimization flags enabled for Release build")
+        endif()
+    endif()
+
     if (APPLE)
         add_definitions (-DWINAPI_CARBON=1 -D_THREAD_SAFE)
     else()
