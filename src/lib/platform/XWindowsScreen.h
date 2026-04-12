@@ -82,6 +82,8 @@ public:
     virtual void        setOptions(const OptionsList& options);
     virtual void        setSequenceNumber(UInt32);
     virtual bool        isPrimary() const;
+    virtual const String& getDropTarget() const override;
+    virtual void        setDropTarget(const String&) override;
 
 protected:
     // IPlatformScreen overrides
@@ -261,6 +263,7 @@ private:
 
     // drag and drop support
     XWindowsDropTarget*    m_dropTarget;
+    mutable String        m_dropTargetPath;
 
     // pointer to (singleton) screen.  this is only needed by
     // ioErrorHandler().

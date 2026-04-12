@@ -45,6 +45,7 @@ XWindowsDropTarget::XWindowsDropTarget(XWindowsScreen* screen, Display* display,
     m_XdndStatus = XInternAtom(m_display, "XdndStatus", False);
     m_XdndDrop = XInternAtom(m_display, "XdndDrop", False);
     m_XdndFinished = XInternAtom(m_display, "XdndFinished", False);
+    m_XdndLeave = XInternAtom(m_display, "XdndLeave", False);
     m_XdndSelection = XInternAtom(m_display, "XdndSelection", False);
     m_XdndTypeList = XInternAtom(m_display, "XdndTypeList", False);
     m_textPlain = XInternAtom(m_display, "text/plain", False);

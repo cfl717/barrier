@@ -70,6 +70,7 @@ private:
     Atom m_XdndStatus;
     Atom m_XdndDrop;
     Atom m_XdndFinished;
+    Atom m_XdndLeave;
     Atom m_XdndSelection;
     Atom m_XdndTypeList;
     Atom m_textPlain;
