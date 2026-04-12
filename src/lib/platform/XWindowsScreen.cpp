@@ -19,6 +19,7 @@
 #include "platform/XWindowsScreen.h"
 
 #include "platform/XWindowsClipboard.h"
+#include "platform/XWindowsDropTarget.h"
 #include "platform/XWindowsEventQueueBuffer.h"
 #include "platform/XWindowsKeyState.h"
 #include "platform/XWindowsScreenSaver.h"
@@ -154,6 +155,10 @@ XWindowsScreen::XWindowsScreen(
         m_clipboard[id] = new XWindowsClipboard(m_impl, m_display, m_window, id);
 	}
 
+	// initialize drag and drop target
+	m_dropTarget = new XWindowsDropTarget(this, m_display, m_window);
+	m_dropTarget->initialize();
+
 	// install event handlers
 	m_events->adoptHandler(Event::kSystem, m_events->getSystemTarget(),
 							new TMethodEventJob<XWindowsScreen>(this,
@@ -176,8 +181,10 @@ XWindowsScreen::~XWindowsScreen()
 	}
     delete m_keyState;
 	delete m_screensaver;
+	delete m_dropTarget;
 	m_keyState    = NULL;
 	m_screensaver = NULL;
+	m_dropTarget  = NULL;
 	if (m_display != NULL) {
 		// FIXME -- is it safe to clean up the IC and IM without a display?
 		if (m_ic != NULL) {

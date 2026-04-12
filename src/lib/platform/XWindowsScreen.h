@@ -29,6 +29,7 @@
 class XWindowsClipboard;
 class XWindowsKeyState;
 class XWindowsScreenSaver;
+class XWindowsDropTarget;
 
 //! Implementation of IPlatformScreen for X11
 class XWindowsScreen : public PlatformScreen {
@@ -81,6 +82,8 @@ public:
     virtual void        setOptions(const OptionsList& options);
     virtual void        setSequenceNumber(UInt32);
     virtual bool        isPrimary() const;
+    virtual const String& getDropTarget() const override;
+    virtual void        setDropTarget(const String&) override;
 
 protected:
     // IPlatformScreen overrides
@@ -257,6 +260,10 @@ private:
 
     IEventQueue*        m_events;
     barrier::KeyMap                m_keyMap;
+
+    // drag and drop support
+    XWindowsDropTarget*    m_dropTarget;
+    mutable String        m_dropTargetPath;
 
     // pointer to (singleton) screen.  this is only needed by
     // ioErrorHandler().
