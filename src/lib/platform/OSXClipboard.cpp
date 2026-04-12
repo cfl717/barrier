@@ -96,6 +96,7 @@ void OSXClipboard::add(EFormat format, const std::string& data)
 {
     if (m_pboard == NULL)
         return;
+    empty();
 
     LOG((CLOG_DEBUG "add %d bytes to clipboard format: %d", data.size(), format));
     if (format == IClipboard::kText) {
@@ -128,9 +129,10 @@ void OSXClipboard::add(EFormat format, const std::string& data)
                 kPasteboardFlavorNoFlags);
 
             LOG((CLOG_DEBUG "added %d bytes to clipboard format: %d", data.size(), format));
-        }
-
     }
+
+    PasteboardSynchronize(m_pboard);
+}
 }
 
 bool
